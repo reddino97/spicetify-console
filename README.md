@@ -1,14 +1,15 @@
 # Spicetify Console
 
-Spotify desktop in stile console, da usare anche col controller. Due estensioni, installabili dal Marketplace di Spicetify con un clic:
+Spotify desktop in stile console, da usare anche col controller. Tre estensioni, installabili dal Marketplace di Spicetify con un clic:
 
 - **Console Shell**: barra a schede (Home, Cerca, Libreria, Coda), player flottante, niente sidebar, pagine a schermo intero con copertine grandi e tastiera su schermo per la ricerca.
 - **Controller Nav**: navigazione con il gamepad (Gamepad API), anello di focus e suggerimenti dei tasti. Si usa insieme alla Console, ma funziona anche da sola.
+- **Auto Update**: controlla all'avvio e poi ogni 12 ore se è uscita una nuova versione di Spicetify e avvisa dal client.
 
 ## Installazione
 
 1. Apri Spotify, vai su **Marketplace** → **Extensions**.
-2. Cerca "Console Shell" e premi **Install**. Ripeti per "Controller Nav".
+2. Cerca "Console Shell", "Controller Nav" e "Auto Update" e premi **Install** per ciascuna estensione.
 
 Nessun altro passaggio: la Console non ha più bisogno di una Custom App.
 
@@ -34,6 +35,12 @@ Al primo input del controller dopo aver usato il mouse, il programma mostra il f
 La Console si adatta anche a finestre strette: le righe di copertine scorrono orizzontalmente e la tastiera su schermo riduce le dimensioni. Puoi usare la tastiera fisica nella pagina Cerca oltre ai tasti a schermo.
 
 Da tastiera: **Ctrl+Maiusc+Y** attiva o disattiva la Console. Si può anche usare la voce "Modalità Console" nel menu del profilo.
+
+## Auto Update
+
+Auto Update confronta la versione di Spicetify installata con l'ultima release ufficiale. Controlla automaticamente all'avvio e ogni 12 ore; dal menu del profilo puoi anche avviare un controllo immediato o copiare il comando suggerito.
+
+Per sicurezza, l'estensione non avvia programmi né modifica file di sistema: Spotify non espone alle estensioni un'API per eseguire il CLI. Se viene trovato un aggiornamento, usa il comando copiato nel terminale. Per installazioni standard suggerisce `spicetify upgrade`; con Spicetify v3 suggerisce `spicetify self-update`. Se hai installato Spicetify tramite un package manager, usa invece il package manager.
 
 ## Se avevi la vecchia versione con la Custom App
 

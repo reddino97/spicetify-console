@@ -1,0 +1,154 @@
+// NAME: Auto Update
+// AUTHOR: Spicetify Console
+// DESCRIPTION: Controlla automaticamente le release di Spicetify e avvisa se è disponibile un aggiornamento.
+
+(function AutoUpdate() {
+  if (!(window.Spicetify && Spicetify.Config && Spicetify.Menu && Spicetify.showNotification)) {
+    setTimeout(AutoUpdate, 300);
+    return;
+  }
+
+  const RELEASE_URL = "https://api.github.com/repos/spicetify/cli/releases/latest";
+  const CACHE_KEY = "spicetify-console-auto-update-check";
+  const NOTIFIED_KEY = "spicetify-console-auto-update-notified";
+  const CHECK_INTERVAL = 12 * 60 * 60 * 1000;
+  let checking = false;
+
+  function parseVersion(value) {
+    const match = String(value || "").trim().match(/^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?/);
+    if (!match) return null;
+    return { major: +match[1], minor: +match[2], patch: +match[3], pre: match[4] || "" };
+  }
+
+  function isNewer(latest, current) {
+    const a = parseVersion(latest), b = parseVersion(current);
+    if (!a || !b) return false;
+    for (const key of ["major", "minor", "patch"]) {
+      if (a[key] !== b[key]) return a[key] > b[key];
+    }
+    if (!a.pre && b.pre) return true;
+    if (a.pre && !b.pre) return false;
+    if (!a.pre && !b.pre) return false;
+
+    const left = a.pre.split(/[.-]/), right = b.pre.split(/[.-]/);
+    for (let i = 0; i < Math.max(left.length, right.length); i++) {
+      if (left[i] === undefined) return false;
+      if (right[i] === undefined) return true;
+      if (left[i] === right[i]) continue;
+      const leftNumber = /^\d+$/.test(left[i]), rightNumber = /^\d+$/.test(right[i]);
+      if (leftNumber && rightNumber) return Number(left[i]) > Number(right[i]);
+      if (leftNumber !== rightNumber) return !leftNumber;
+      return left[i] > right[i];
+    }
+    return false;
+  }
+
+  function readCache() {
+    try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); }
+    catch (e) { return null; }
+  }
+
+  function writeCache(value) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(value)); }
+    catch (e) { /* La cache è opzionale. */ }
+  }
+
+  async function fetchGitHubJSON(url) {
+    try {
+      const response = await fetch(url, {
+        headers: { Accept: "application/vnd.github+json" },
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error("GitHub HTTP " + response.status);
+      return await response.json();
+    } catch (fetchError) {
+      if (!Spicetify.CosmosAsync || !Spicetify.CosmosAsync.get) throw fetchError;
+      return await Spicetify.CosmosAsync.get(url);
+    }
+  }
+
+  async function fetchLatestRelease(current) {
+    const currentVersion = parseVersion(current);
+    if (currentVersion.major < 3) return fetchGitHubJSON(RELEASE_URL);
+
+    const releases = await fetchGitHubJSON("https://api.github.com/repos/spicetify/cli/releases?per_page=100");
+    if (!Array.isArray(releases)) throw new Error("Elenco release non valido");
+    return releases
+      .filter((release) => release && parseVersion(release.tag_name) &&
+        parseVersion(release.tag_name).major === currentVersion.major)
+      .sort((left, right) => {
+        if (isNewer(left.tag_name, right.tag_name)) return -1;
+        if (isNewer(right.tag_name, left.tag_name)) return 1;
+        return 0;
+      })[0] || null;
+  }
+
+  function updateCommand(current) {
+    const version = parseVersion(current);
+    return version && version.major >= 3 ? "spicetify self-update" : "spicetify upgrade";
+  }
+
+  function announceUpdate(current, latest) {
+    let lastNotified = "";
+    try { lastNotified = localStorage.getItem(NOTIFIED_KEY) || ""; } catch (e) { /* Ignora. */ }
+    if (lastNotified === latest) return;
+
+    Spicetify.showNotification(
+      "Auto Update: Spicetify " + latest + " è disponibile (versione attuale: " + current + "). Usa il menu profilo per copiare il comando di aggiornamento."
+    );
+    try { localStorage.setItem(NOTIFIED_KEY, latest); } catch (e) { /* Ignora. */ }
+  }
+
+  async function checkUpdates(force, reportCurrent) {
+    if (checking) return;
+    const current = Spicetify.Config.version;
+    if (!parseVersion(current)) {
+      if (reportCurrent) Spicetify.showNotification("Auto Update: non riesco a leggere la versione di Spicetify.", true);
+      return;
+    }
+
+    const cached = readCache();
+    if (!force && cached && Date.now() - cached.checkedAt < CHECK_INTERVAL) {
+      if (isNewer(cached.latest, current)) announceUpdate(current, cached.latest);
+      else if (reportCurrent) Spicetify.showNotification("Auto Update: Spicetify è aggiornato (" + current + ").");
+      return;
+    }
+
+    checking = true;
+    try {
+      const release = await fetchLatestRelease(current);
+      const latest = String(release && release.tag_name || "").replace(/^v/, "");
+      if (!parseVersion(latest)) throw new Error("Versione release non valida");
+
+      const available = isNewer(latest, current);
+      writeCache({ checkedAt: Date.now(), latest: latest });
+
+      if (available) announceUpdate(current, latest);
+      else if (reportCurrent) Spicetify.showNotification("Auto Update: Spicetify è aggiornato (" + current + ").");
+    } catch (e) {
+      if (reportCurrent) Spicetify.showNotification("Auto Update: controllo non riuscito. Riprova più tardi.", true);
+    } finally {
+      checking = false;
+    }
+  }
+
+  try {
+    new Spicetify.Menu.Item("Auto Update — Controlla Spicetify", false, () => checkUpdates(true, true)).register();
+    new Spicetify.Menu.Item("Auto Update — Copia comando aggiornamento", false, async () => {
+      const command = updateCommand(Spicetify.Config.version);
+      try {
+        if (Spicetify.Platform && Spicetify.Platform.ClipboardAPI && Spicetify.Platform.ClipboardAPI.copy) {
+          await Spicetify.Platform.ClipboardAPI.copy(command);
+          Spicetify.showNotification("Comando copiato. Incollalo nel terminale per aggiornare Spicetify: " + command);
+        } else {
+          Spicetify.showNotification("Per aggiornare, esegui " + command + " nel terminale.");
+        }
+      } catch (e) {
+        Spicetify.showNotification("Per aggiornare, esegui " + command + " nel terminale.");
+      }
+    }).register();
+  } catch (e) { /* Il menu è facoltativo. */ }
+
+  checkUpdates(false, false);
+  window.setInterval(() => checkUpdates(false, false), CHECK_INTERVAL);
+})();

@@ -14,5 +14,13 @@
     "main": "controller-nav.js",
     "readme": "README.md",
     "tags": ["controller", "gamepad"]
+  },
+  {
+    "name": "Auto Update",
+    "description": "Controlla automaticamente gli aggiornamenti di Spicetify e avvisa quando è disponibile una nuova versione.",
+    "preview": "auto-update-preview.svg",
+    "main": "auto-update.js",
+    "readme": "README.md",
+    "tags": ["utility", "update"]
   }
 ]
