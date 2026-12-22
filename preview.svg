@@ -13,30 +13,30 @@
   <text x="64" y="78" fill="#fff" font-family="Arial,sans-serif" font-size="13" letter-spacing="4">CONSOLE</text>
   <g font-family="Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle">
     <rect x="492" y="22" width="112" height="50" rx="25" fill="#fff"/><text x="548" y="54" fill="#111">Home</text>
-    <text x="680" y="54" fill="#a8aab3">Cerca</text><text x="830" y="54" fill="#a8aab3">Libreria</text><text x="984" y="54" fill="#a8aab3">Coda</text>
+    <text x="680" y="54" fill="#a8aab3">Search</text><text x="830" y="54" fill="#a8aab3">Library</text><text x="984" y="54" fill="#a8aab3">Queue</text>
   </g>
-  <text x="78" y="173" fill="#aab0bf" font-family="Arial,sans-serif" font-size="17">ORA IN RIPRODUZIONE</text>
+  <text x="78" y="173" fill="#aab0bf" font-family="Arial,sans-serif" font-size="17">NOW PLAYING</text>
   <rect x="78" y="202" width="300" height="300" rx="26" fill="url(#glow)" filter="url(#shadow)"/>
   <circle cx="228" cy="352" r="90" fill="#d5b9a2" opacity=".85"/><circle cx="228" cy="352" r="66" fill="#1b2030"/><circle cx="228" cy="352" r="15" fill="#d5b9a2"/>
   <path d="M150 274 Q228 225 306 274 M150 430 Q228 479 306 430" fill="none" stroke="#e9d8c7" stroke-width="8" opacity=".7"/>
-  <text x="424" y="280" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="700">La tua musica.</text>
-  <text x="424" y="346" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="700">Il tuo controller.</text>
-  <text x="427" y="392" fill="#b8bbc5" font-family="Arial,sans-serif" font-size="22">Un'esperienza Spotify pensata per il divano.</text>
+  <text x="424" y="280" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="700">Your music.</text>
+  <text x="424" y="346" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="700">Your controller.</text>
+  <text x="427" y="392" fill="#b8bbc5" font-family="Arial,sans-serif" font-size="22">Spotify from the couch.</text>
   <g transform="translate(424 426)" fill="#111">
     <rect width="62" height="62" rx="31" fill="#fff"/><path d="M25 17v28l23-14z"/>
     <rect x="78" width="62" height="62" rx="31" fill="#ffffff" opacity=".16"/><path d="M96 16h6v30h-6zm18 0h6v30h-6z" fill="#fff"/>
     <rect x="156" width="62" height="62" rx="31" fill="#ffffff" opacity=".16"/><path d="M181 17v28l23-14z" fill="#fff"/>
   </g>
-  <text x="78" y="577" fill="#fff" font-family="Arial,sans-serif" font-size="27" font-weight="700">Riprendi l'ascolto</text>
+  <text x="78" y="577" fill="#fff" font-family="Arial,sans-serif" font-size="27" font-weight="700">Keep listening</text>
   <g filter="url(#shadow)">
-    <g transform="translate(78 604)"><rect width="178" height="146" rx="16" fill="#24304b"/><path d="M0 104L66 32l50 55 27-25 35 40v44H0z" fill="#93b8c5"/><text x="0" y="174" fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="700">Mix quotidiano</text></g>
-    <g transform="translate(282 604)"><rect width="178" height="146" rx="16" fill="#563d49"/><circle cx="89" cy="72" r="52" fill="#e2a36e"/><path d="M40 75q49-65 98 0" fill="none" stroke="#412b3b" stroke-width="12"/><text x="0" y="174" fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="700">Ascoltati di recente</text></g>
-    <g transform="translate(486 604)"><rect width="178" height="146" rx="16" fill="#2e4851"/><path d="M0 0h178v146H0z" fill="#63918a"/><path d="M89 25l45 48-45 48-45-48z" fill="#d7d1aa"/><text x="0" y="174" fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="700">La tua libreria</text></g>
+    <g transform="translate(78 604)"><rect width="178" height="146" rx="16" fill="#24304b"/><path d="M0 104L66 32l50 55 27-25 35 40v44H0z" fill="#93b8c5"/><text x="0" y="174" fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="700">Daily Mix</text></g>
+    <g transform="translate(282 604)"><rect width="178" height="146" rx="16" fill="#563d49"/><circle cx="89" cy="72" r="52" fill="#e2a36e"/><path d="M40 75q49-65 98 0" fill="none" stroke="#412b3b" stroke-width="12"/><text x="0" y="174" fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="700">Recently played</text></g>
+    <g transform="translate(486 604)"><rect width="178" height="146" rx="16" fill="#2e4851"/><path d="M0 0h178v146H0z" fill="#63918a"/><path d="M89 25l45 48-45 48-45-48z" fill="#d7d1aa"/><text x="0" y="174" fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="700">Your library</text></g>
   </g>
   <g transform="translate(900 600)" font-family="Arial,sans-serif" font-weight="700" font-size="14" text-anchor="middle">
     <rect width="466" height="86" rx="24" fill="#20232d" stroke="#474b59"/>
-    <g><circle cx="50" cy="43" r="17" fill="#8bd18a"/><text x="50" y="48" fill="#102015">A</text><text x="104" y="48" fill="#f0f0f2" text-anchor="start">Seleziona</text></g>
-    <g><circle cx="222" cy="43" r="17" fill="#eb756b"/><text x="222" y="48" fill="#28100e">B</text><text x="276" y="48" fill="#f0f0f2" text-anchor="start">Indietro</text></g>
+    <g><circle cx="50" cy="43" r="17" fill="#8bd18a"/><text x="50" y="48" fill="#102015">A</text><text x="104" y="48" fill="#f0f0f2" text-anchor="start">Select</text></g>
+    <g><circle cx="222" cy="43" r="17" fill="#eb756b"/><text x="222" y="48" fill="#28100e">B</text><text x="276" y="48" fill="#f0f0f2" text-anchor="start">Back</text></g>
     <text x="418" y="48" fill="#9da1af">LB · RB</text>
   </g>
 </svg>

@@ -1,61 +1,56 @@
 # Spicetify Console
 
-Spotify desktop in stile console, da usare anche col controller. Tre estensioni, installabili dal Marketplace di Spicetify con un clic:
+English · [Italiano](README.it.md)
 
-- **Console Shell**: barra a schede (Home, Cerca, Libreria, Coda), player flottante, niente sidebar, pagine a schermo intero con copertine grandi e tastiera su schermo per la ricerca.
-- **Controller Nav**: navigazione con il gamepad (Gamepad API), anello di focus e suggerimenti dei tasti. Si usa insieme alla Console, ma funziona anche da sola.
-- **Auto Update**: controlla all'avvio e poi ogni 12 ore se è uscita una nuova versione di Spicetify e avvisa dal client.
+Use Spotify Desktop from the couch, with a console-style layout and optional controller navigation. The project includes three independent Spicetify extensions:
 
-## Installazione
+- **Console Shell:** Full-screen Home, Search, Library, and Queue tabs, large cover art, a floating player, and an on-screen keyboard.
+- **Controller Nav:** Navigate with a gamepad, see which item has focus, and get button hints. Works with Console Shell or standard Spotify.
+- **Auto Update:** Checks for new Spicetify releases and notifies you. It does **not** install updates.
 
-1. Apri Spotify, vai su **Marketplace** → **Extensions**.
-2. Cerca "Console Shell", "Controller Nav" e "Auto Update" e premi **Install** per ciascuna estensione.
+## Install
 
-Nessun altro passaggio: la Console non ha più bisogno di una Custom App.
+In Spotify Desktop, open **Marketplace → Extensions**, search for the extensions above, and install the ones you want. Console Shell no longer requires a separate Custom App.
 
-## Controlli
+The extensions follow Spotify's display language: Italian for Italian locales, English otherwise. Restart Spotify after changing the language.
 
-| Tasto | Azione |
+## Controls
+
+| Button | Action |
 |---|---|
-| D-pad / stick sinistro | Muove il focus |
-| Stick destro | Scorre la pagina o la riga di schede |
-| A | Seleziona |
-| B | Indietro (dalle pagine della Console torna alla Home) |
-| X | Play / Pausa |
-| Y | Riproduci l'elemento selezionato |
-| LB / RB | Traccia precedente / successiva |
-| LT / RT | Volume giù / su |
+| D-pad / left stick | Move focus |
+| Right stick | Scroll the page or tab row |
+| A / B | Select / go back |
+| X / Y | Play or pause / play the selected item |
+| LB / RB | Previous / next track |
+| LT / RT | Volume down / up |
 | Start | Home |
-| L3 | Cerca |
-| R3 | Coda |
-| Select | Attiva / disattiva la Console |
+| L3 / R3 | Search / Queue |
+| Select | Toggle Console Shell |
 
-Al primo input del controller dopo aver usato il mouse, il programma mostra il focus senza attivare subito un elemento: premi di nuovo il tasto desiderato per selezionarlo. Scollegando il controller, il focus gamepad viene rimosso; ricollegandolo, i tasti ripartono senza input bloccati.
+After using the mouse, the first controller input restores the focus indicator without activating an item. Press again to select. The Search tab supports both the on-screen and physical keyboards.
 
-La Console si adatta anche a finestre strette: le righe di copertine scorrono orizzontalmente e la tastiera su schermo riduce le dimensioni. Puoi usare la tastiera fisica nella pagina Cerca oltre ai tasti a schermo.
+Toggle Console Shell with **Ctrl+Shift+Y** or **Console mode** in the profile menu.
 
-Da tastiera: **Ctrl+Maiusc+Y** attiva o disattiva la Console. Si può anche usare la voce "Modalità Console" nel menu del profilo.
+## How update checks work
 
-## Auto Update
+Auto Update checks when Spotify starts and every 12 hours. You can also check on demand or copy the suggested command from the profile menu. The extension does not run the command or modify system files.
 
-Auto Update confronta la versione di Spicetify installata con l'ultima release ufficiale. Controlla automaticamente all'avvio e ogni 12 ore; dal menu del profilo puoi anche avviare un controllo immediato o copiare il comando suggerito.
+For a standard install, run the suggested command in a terminal: `spicetify upgrade` on older releases or `spicetify self-update` on v3. If you installed Spicetify through a package manager, update it through that package manager instead.
 
-Per sicurezza, l'estensione non avvia programmi né modifica file di sistema: Spotify non espone alle estensioni un'API per eseguire il CLI. Se viene trovato un aggiornamento, usa il comando copiato nel terminale. Per installazioni standard suggerisce `spicetify upgrade`; con Spicetify v3 suggerisce `spicetify self-update`. Se hai installato Spicetify tramite un package manager, usa invece il package manager.
+## Migrating from the old Custom App
 
-## Se avevi la vecchia versione con la Custom App
+If you installed the old `console-home` Custom App, remove it before using Console Shell:
 
-Rimuovila, ora è inclusa nella Console Shell:
-
-```
+```sh
 spicetify config custom_apps console-home-
 spicetify apply
 ```
 
-Poi elimina la cartella `console-home` da `%APPDATA%\spicetify\CustomApps`.
+On Windows you can also delete the old `console-home` folder from `%APPDATA%\spicetify\CustomApps`.
 
-## Note
+## Troubleshooting
 
-- Le pagine usano la sessione Spotify già aperta: non serve creare un account sviluppatore né inserire credenziali nell'estensione.
-- L'estensione non salva token o password. I dati caricati dalla libreria restano in memoria finché Spotify è aperto.
-- Alcuni contenuti potrebbero non apparire se Spotify limita una API o la sessione è scaduta. Se la ricerca non riesce, riavvia Spotify e riprova.
-- Controller Nav usa la Gamepad API: se non rileva il controller, premi un tasto dopo averlo collegato e verifica che Spotify abbia il focus.
+- If the controller does not respond, focus Spotify and press a gamepad button after connecting it.
+- If Search or Library fails to load, restart Spotify and try again. These pages depend on your existing Spotify session and the data Spotify makes available.
+- You do not need a separate developer account or credentials. The extension uses the signed-in Spotify session and keeps loaded library data in memory.
