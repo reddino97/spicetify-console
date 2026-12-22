@@ -1,8 +1,8 @@
 # Spicetify Console
 
-English · [Italiano](README.it.md)
+Use Spotify Desktop from the couch, with a console-style layout and optional controller navigation. The project includes three independent Spicetify extensions.
 
-Use Spotify Desktop from the couch, with a console-style layout and optional controller navigation. The project includes three independent Spicetify extensions:
+[Read this guide in Italian / Leggi in italiano](README.it.md)
 
 - **Console Shell:** Full-screen Home, Search, Library, and Queue tabs, large cover art, a floating player, and an on-screen keyboard.
 - **Controller Nav:** Navigate with a gamepad, see which item has focus, and get button hints. Works with Console Shell or standard Spotify.
