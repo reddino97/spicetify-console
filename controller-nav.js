@@ -1,12 +1,18 @@
 // NAME: Controller Nav
 // AUTHOR: you
-// DESCRIPTION: Naviga Spotify desktop con un controller (Gamepad API), con anello di focus in stile console e suggerimenti dei tasti.
+// DESCRIPTION: Navigate Spotify with a gamepad, a visible focus ring, and button hints.
 
 (function ControllerNav() {
   if (!(window.Spicetify && Spicetify.Player && Spicetify.Platform && Spicetify.Platform.History && Spicetify.showNotification)) {
     setTimeout(ControllerNav, 300);
     return;
   }
+
+  // Each Marketplace extension can run on its own.
+  let locale;
+  try { locale = Spicetify.Locale?.getLocale?.(); } catch { /* Older builds may not expose it. */ }
+  const italian = /^it(?:[-_]|$)/i.test(locale || navigator.language || "");
+  const tr = (it, en) => italian ? it : en;
 
   // ───────────────────────── Impostazioni ─────────────────────────
   const CFG = {
@@ -80,8 +86,8 @@
   const hints = document.createElement("div");
   hints.id = "cn-hints";
   hints.innerHTML = [
-    ["a", "A", "Seleziona"], ["b", "B", "Indietro"], ["x", "X", "Play/Pausa"], ["y", "Y", "Riproduci"],
-    ["", "LB RB", "Traccia"], ["", "LT RT", "Volume"], ["", "Start", "Home"], ["", "L3", "Cerca"],
+    ["a", "A", tr("Seleziona", "Select")], ["b", "B", tr("Indietro", "Back")], ["x", "X", tr("Play/Pausa", "Play/Pause")], ["y", "Y", tr("Riproduci", "Play")],
+    ["", "LB RB", tr("Traccia", "Track")], ["", "LT RT", "Volume"], ["", "Start", "Home"], ["", "L3", tr("Cerca", "Search")],
   ].map(([c, k, t]) => `<span><i class="${c}">${k}</i>${t}</span>`).join("");
   document.body.appendChild(hints);
 
@@ -232,7 +238,7 @@
   function toggleBig() {
     CFG.bigMode = !CFG.bigMode;
     document.body.classList.toggle("cn-big", CFG.bigMode);
-    Spicetify.showNotification(CFG.bigMode ? "Modalità grande attiva" : "Modalità grande disattivata");
+    Spicetify.showNotification(CFG.bigMode ? tr("Modalità grande attiva", "Large mode on") : tr("Modalità grande disattivata", "Large mode off"));
   }
 
   function nudgeVolume(delta) {
@@ -337,7 +343,7 @@
 
   // ───────────────────────── Eventi ─────────────────────────
   window.addEventListener("gamepadconnected", (e) => {
-    Spicetify.showNotification("Controller collegato: " + e.gamepad.id.split("(")[0].trim());
+    Spicetify.showNotification(tr("Controller collegato: ", "Controller connected: ") + e.gamepad.id.split("(")[0].trim());
   });
   window.addEventListener("gamepaddisconnected", (e) => {
     if (activeGamepadIndex === e.gamepad.index) {
@@ -347,7 +353,7 @@
       setFocus(null);
       setActive(false);
     }
-    Spicetify.showNotification("Controller scollegato");
+    Spicetify.showNotification(tr("Controller scollegato", "Controller disconnected"));
   });
 
   // Se muovi davvero il mouse, torni alla modalità normale

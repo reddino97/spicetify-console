@@ -1,6 +1,6 @@
 // NAME: Console Shell
 // AUTHOR: you
-// DESCRIPTION: Interfaccia di Spotify in stile console: barra a schede, player flottante, pagine Home/Cerca/Libreria/Coda a schermo intero. Funziona da sola; con Controller Nav si usa col gamepad.
+// DESCRIPTION: Console-style Spotify with full-screen Home, Search, Library, and Queue tabs and a floating player.
 
 (function ConsoleShell() {
   if (!(window.Spicetify && Spicetify.Player && Spicetify.Platform && Spicetify.Platform.History &&
@@ -9,7 +9,13 @@
     return;
   }
 
-  const TABS = [["home", "Home"], ["search", "Cerca"], ["library", "Libreria"], ["queue", "Coda"]];
+  // Each Marketplace extension can run on its own.
+  let locale;
+  try { locale = Spicetify.Locale?.getLocale?.(); } catch { /* Older builds may not expose it. */ }
+  const italian = /^it(?:[-_]|$)/i.test(locale || navigator.language || "");
+  const tr = (it, en) => italian ? it : en;
+
+  const TABS = [["home", "Home"], ["search", tr("Cerca", "Search")], ["library", tr("Libreria", "Library")], ["queue", tr("Coda", "Queue")]];
   const STORE = "cn-shell";
 
   const P = {
@@ -169,11 +175,11 @@ function cnPlay(uri) {
       ? Spicetify.Player.playUri(uri)
       : Spicetify.Platform.PlayerAPI.play({ uri: uri }, {}, {});
     if (result && typeof result.catch === "function") {
-      result.catch(() => Spicetify.showNotification("Non riesco a riprodurre questo elemento", true));
+      result.catch(() => Spicetify.showNotification(tr("Non riesco a riprodurre questo elemento", "Could not play this item"), true));
     }
     return result;
   } catch (e) {
-    Spicetify.showNotification("Non riesco a riprodurre questo elemento", true);
+    Spicetify.showNotification(tr("Non riesco a riprodurre questo elemento", "Could not play this item"), true);
   }
 }
 
@@ -223,12 +229,12 @@ function cnAlbum(a) {
   return { uri: a.uri, type: "album", title: a.name, sub: cnNames(a.artists), image: cnFirstImg(a.images) };
 }
 function cnArtist(a) {
-  return { uri: a.uri, type: "artist", title: a.name, sub: "Artista", image: cnFirstImg(a.images) };
+  return { uri: a.uri, type: "artist", title: a.name, sub: tr("Artista", "Artist"), image: cnFirstImg(a.images) };
 }
 function cnPlaylist(p) {
   return {
     uri: p.uri, type: "playlist", title: p.name,
-    sub: p.owner && p.owner.display_name ? "Di " + p.owner.display_name : "Playlist",
+    sub: p.owner && p.owner.display_name ? tr("Di ", "By ") + p.owner.display_name : "Playlist",
     image: cnFirstImg(p.images),
   };
 }
@@ -247,9 +253,9 @@ async function cnLoadHome() {
     .filter((t) => t && !seen.has(t.uri) && seen.add(t.uri))
     .slice(0, 20).map(cnTrack);
   return [
-    { id: "recent", title: "Riprodotti di recente", items: recentItems },
-    { id: "playlists", title: "Le tue playlist", items: ((lists && lists.items) || []).filter(Boolean).map(cnPlaylist) },
-    { id: "artists", title: "Artisti che ascolti di più", items: ((artists && artists.items) || []).filter(Boolean).map(cnArtist) },
+    { id: "recent", title: tr("Riprodotti di recente", "Recently played"), items: recentItems },
+    { id: "playlists", title: tr("Le tue playlist", "Your playlists"), items: ((lists && lists.items) || []).filter(Boolean).map(cnPlaylist) },
+    { id: "artists", title: tr("Artisti che ascolti di più", "Your top artists"), items: ((artists && artists.items) || []).filter(Boolean).map(cnArtist) },
   ];
 }
 
@@ -262,9 +268,9 @@ async function cnLoadLibrary() {
   ]);
   return [
     { id: "playlists", title: "Playlist", items: ((lists && lists.items) || []).filter(Boolean).map(cnPlaylist) },
-    { id: "albums", title: "Album salvati", items: ((albums && albums.items) || []).map((i) => i.album).filter(Boolean).map(cnAlbum) },
-    { id: "artists", title: "Artisti che segui", items: cnList(artists, "artists").map(cnArtist) },
-    { id: "liked", title: "Brani che ti piacciono", items: ((liked && liked.items) || []).map((i) => i.track).filter(Boolean).map(cnTrack) },
+    { id: "albums", title: tr("Album salvati", "Saved albums"), items: ((albums && albums.items) || []).map((i) => i.album).filter(Boolean).map(cnAlbum) },
+    { id: "artists", title: tr("Artisti che segui", "Artists you follow"), items: cnList(artists, "artists").map(cnArtist) },
+    { id: "liked", title: tr("Brani che ti piacciono", "Liked Songs"), items: ((liked && liked.items) || []).map((i) => i.track).filter(Boolean).map(cnTrack) },
   ];
 }
 
@@ -272,8 +278,8 @@ async function cnSearch(q) {
   const r = await cnGet("https://api.spotify.com/v1/search?type=track,artist,album,playlist&limit=10&q=" + encodeURIComponent(q));
   if (!r) return null;
   return [
-    { id: "s-tracks", title: "Brani", items: cnList(r, "tracks").map(cnTrack) },
-    { id: "s-artists", title: "Artisti", items: cnList(r, "artists").map(cnArtist) },
+    { id: "s-tracks", title: tr("Brani", "Tracks"), items: cnList(r, "tracks").map(cnTrack) },
+    { id: "s-artists", title: tr("Artisti", "Artists"), items: cnList(r, "artists").map(cnArtist) },
     { id: "s-albums", title: "Album", items: cnList(r, "albums").map(cnAlbum) },
     { id: "s-playlists", title: "Playlist", items: cnList(r, "playlists").map(cnPlaylist) },
   ];
@@ -341,7 +347,7 @@ function cnUseNowPlaying() {
 function CnTile({ item }) {
   return cnH("div", {
     className: "main-card-card cn-tile", role: "button", tabIndex: 0,
-    "aria-label": (item.type === "track" ? "Riproduci " : "Apri ") + item.title,
+    "aria-label": (item.type === "track" ? tr("Riproduci ", "Play ") : tr("Apri ", "Open ")) + item.title,
     onClick: () => cnOpen(item),
     onKeyDown: (e) => {
       if (e.target !== e.currentTarget) return;
@@ -353,7 +359,7 @@ function CnTile({ item }) {
       style: { backgroundImage: item.image ? "url(" + item.image + ")" : "none" },
     },
       cnH("button", {
-        className: "cn-play", "aria-label": "Riproduci " + item.title,
+        className: "cn-play", "aria-label": tr("Riproduci ", "Play ") + item.title,
         tabIndex: -1, "aria-hidden": true,
         onClick: (e) => { e.stopPropagation(); cnPlay(item.uri); },
       }, cnIcon(CN_PATH.play, 24))),
@@ -368,7 +374,7 @@ function CnSection({ row }) {
 }
 
 function CnRows({ rows, emptyText }) {
-  if (rows === null) return cnH("div", { className: "cn-msg" }, "Carico i contenuti…");
+  if (rows === null) return cnH("div", { className: "cn-msg" }, tr("Carico i contenuti…", "Loading…"));
   const visible = rows.filter((r) => r.items.length);
   if (!visible.length) return cnH("div", { className: "cn-msg" }, emptyText);
   return visible.map((r) => cnH(CnSection, { key: r.id, row: r }));
@@ -379,15 +385,15 @@ function CnHero({ np }) {
   return cnH("div", { className: "cn-hero" },
     cnH("div", { className: "cn-cover", style: { backgroundImage: np.image ? "url(" + np.image + ")" : "none" } }),
     cnH("div", { className: "cn-hero-text" },
-      cnH("div", { className: "cn-now" }, has ? (np.playing ? "In riproduzione" : "In pausa") : "Niente in riproduzione"),
-      cnH("div", { className: "cn-hero-title" }, has ? np.title : "Scegli qualcosa da ascoltare"),
+      cnH("div", { className: "cn-now" }, has ? (np.playing ? tr("In riproduzione", "Now playing") : tr("In pausa", "Paused")) : tr("Niente in riproduzione", "Nothing playing")),
+      cnH("div", { className: "cn-hero-title" }, has ? np.title : tr("Scegli qualcosa da ascoltare", "Choose something to play")),
       has ? cnH("div", { className: "cn-hero-artist" }, np.artist) : null,
       cnH("div", { className: "cn-ctrls" },
-        cnH("button", { className: "cn-ctrl", "aria-label": "Traccia precedente", onClick: () => Spicetify.Player.back() },
+        cnH("button", { className: "cn-ctrl", "aria-label": tr("Traccia precedente", "Previous track"), onClick: () => Spicetify.Player.back() },
           cnIcon(CN_PATH.back, 30)),
-        cnH("button", { className: "cn-ctrl main", "aria-label": np.playing ? "Pausa" : "Riproduci", onClick: () => Spicetify.Player.togglePlay() },
+        cnH("button", { className: "cn-ctrl main", "aria-label": np.playing ? tr("Pausa", "Pause") : tr("Riproduci", "Play"), onClick: () => Spicetify.Player.togglePlay() },
           cnIcon(np.playing ? CN_PATH.pause : CN_PATH.play, 32)),
-        cnH("button", { className: "cn-ctrl", "aria-label": "Traccia successiva", onClick: () => Spicetify.Player.next() },
+        cnH("button", { className: "cn-ctrl", "aria-label": tr("Traccia successiva", "Next track"), onClick: () => Spicetify.Player.next() },
           cnIcon(CN_PATH.next, 30)))));
 }
 
@@ -400,25 +406,25 @@ function CnHome({ np }) {
   }, []);
   return [
     cnH(CnHero, { key: "hero", np: np }),
-    cnH(CnRows, { key: "rows", rows: rows, emptyText: "Non riesco a caricare i contenuti. Controlla la connessione e riapri la pagina." }),
+    cnH(CnRows, { key: "rows", rows: rows, emptyText: tr("Non riesco a caricare i contenuti. Controlla la connessione e riapri la pagina.", "Could not load this page. Check your connection and reopen it.") }),
   ];
 }
 
 function CnLibrary() {
   const rows = cnUseRows("library", cnLoadLibrary);
   return [
-    cnH("h1", { key: "t", className: "cn-page-title" }, "Libreria"),
-    cnH(CnRows, { key: "rows", rows: rows, emptyText: "La libreria è vuota o non si carica." }),
+    cnH("h1", { key: "t", className: "cn-page-title" }, tr("Libreria", "Library")),
+    cnH(CnRows, { key: "rows", rows: rows, emptyText: tr("La libreria è vuota o non si carica.", "Your library is empty or could not be loaded.") }),
   ];
 }
 
 function CnQueue() {
   const items = cnQueueItems();
   return [
-    cnH("h1", { key: "t", className: "cn-page-title" }, "Coda"),
+    cnH("h1", { key: "t", className: "cn-page-title" }, tr("Coda", "Queue")),
     items.length
-      ? cnH(CnSection, { key: "q", row: { id: "queue", title: "Prossimi brani", items: items } })
-      : cnH("div", { key: "m", className: "cn-msg" }, "La coda è vuota. Avvia un brano o una playlist."),
+      ? cnH(CnSection, { key: "q", row: { id: "queue", title: tr("Prossimi brani", "Up next"), items: items } })
+      : cnH("div", { key: "m", className: "cn-msg" }, tr("La coda è vuota. Avvia un brano o una playlist.", "Your queue is empty. Play a track or playlist.")),
   ];
 }
 
@@ -473,24 +479,24 @@ function CnSearch() {
 
   const keyRows = CN_KEYS.map((r, i) => {
     const keys = r.map((ch) => key(ch, type(ch)));
-    if (i === 2) keys.push(key("Cancella", () => setQ((v) => v.slice(0, -1)), "fn"));
+    if (i === 2) keys.push(key(tr("Cancella", "Delete"), () => setQ((v) => v.slice(0, -1)), "fn"));
     return cnH("div", { key: i, className: "cn-osk-row" }, keys);
   });
   keyRows.push(cnH("div", { key: "last", className: "cn-osk-row" },
-    key("Spazio", type(" "), "wide"),
-    key("Svuota", () => setQ(""), "fn")));
+    key(tr("Spazio", "Space"), type(" "), "wide"),
+    key(tr("Svuota", "Clear"), () => setQ(""), "fn")));
 
   return [
     cnH("div", { key: "s", className: "cn-search" },
       cnH("div", { className: "cn-query" },
-        q ? cnH("span", null, q) : cnH("span", { className: "ph" }, "Cerca brani, artisti, album, playlist"),
+        q ? cnH("span", null, q) : cnH("span", { className: "ph" }, tr("Cerca brani, artisti, album, playlist", "Search tracks, artists, albums, or playlists")),
         cnH("span", { className: "cn-caret" })),
       cnH("div", { className: "cn-osk" }, keyRows)),
     q.trim().length < 2
       ? null
       : failed
-        ? cnH("div", { key: "e", className: "cn-msg" }, "Ricerca non riuscita. Controlla la connessione e riprova.")
-        : cnH(CnRows, { key: "r", rows: rows, emptyText: "Nessun risultato per \"" + q.trim() + "\"." }),
+        ? cnH("div", { key: "e", className: "cn-msg" }, tr("Ricerca non riuscita. Controlla la connessione e riprova.", "Search failed. Check your connection and try again."))
+        : cnH(CnRows, { key: "r", rows: rows, emptyText: tr("Nessun risultato per \"", "No results for \"") + q.trim() + "\"." }),
   ];
 }
 
@@ -604,7 +610,7 @@ function CnApp() {
     '<div id="cn-tabs">' +
     TABS.map(([id, label]) => `<button class="cn-tab" data-tab="${id}">${label}</button>`).join("") +
     "</div>" +
-    '<div id="cn-right"><button id="cn-exit">Spotify classico</button></div>';
+    `<div id="cn-right"><button id="cn-exit">${tr("Spotify classico", "Standard Spotify")}</button></div>`;
   document.body.appendChild(top);
 
   // ───────────────────────── DOM: player flottante ─────────────────────────
@@ -614,9 +620,9 @@ function CnApp() {
     '<div class="cn-mini-cover"></div>' +
     '<div class="cn-mini-meta"><div class="cn-mini-t"></div><div class="cn-mini-a"></div></div>' +
     '<div class="cn-mini-ctrls">' +
-    `<button data-act="back" aria-label="Traccia precedente">${icon(P.back, 22)}</button>` +
-    `<button data-act="play" class="main" aria-label="Play/Pausa">${icon(P.play, 24)}</button>` +
-    `<button data-act="next" aria-label="Traccia successiva">${icon(P.next, 22)}</button>` +
+    `<button data-act="back" aria-label="${tr("Traccia precedente", "Previous track")}">${icon(P.back, 22)}</button>` +
+    `<button data-act="play" class="main" aria-label="${tr("Play/Pausa", "Play/Pause")}">${icon(P.play, 24)}</button>` +
+    `<button data-act="next" aria-label="${tr("Traccia successiva", "Next track")}">${icon(P.next, 22)}</button>` +
     "</div>" +
     '<div class="cn-mini-bar"><i></i></div>';
   document.body.appendChild(mini);
@@ -669,7 +675,7 @@ function CnApp() {
   }
 
   function drawClock() {
-    elClock.textContent = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+    elClock.textContent = new Date().toLocaleTimeString(italian ? "it-IT" : "en", { hour: "2-digit", minute: "2-digit" });
   }
 
   Spicetify.Player.addEventListener("songchange", drawMini);
@@ -763,7 +769,7 @@ function CnApp() {
     if (menuItem) menuItem.setState(on);
     if (on) showOverlay(); else hideOverlay();
     if (!on && !silent) {
-      Spicetify.showNotification("Spotify classico. Per tornare alla Console: Ctrl+Maiusc+Y o menu del profilo.");
+      Spicetify.showNotification(tr("Spotify classico. Per tornare alla Console: Ctrl+Maiusc+Y o menu del profilo.", "Standard Spotify. Press Ctrl+Shift+Y or use the profile menu to return to Console."));
     }
   }
 
@@ -782,7 +788,7 @@ function CnApp() {
   try { initial = localStorage.getItem(STORE) !== "0"; } catch (e) { /* ignora */ }
 
   try {
-    menuItem = new Spicetify.Menu.Item("Modalità Console", initial, (self) => {
+    menuItem = new Spicetify.Menu.Item(tr("Modalità Console", "Console mode"), initial, (self) => {
       const next = !self.isEnabled;
       self.setState(next);
       setShell(next);
